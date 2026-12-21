@@ -6,8 +6,8 @@
      <link rel="stylesheet" href="/style.css">
 </head>
 <body class="home">
-    <h3>Edit your message:-</h3>
-    <p>which is send from <b><%= chats.from %></b> to  <b><%= chats.to %></b></p>
+    <h2>Edit your message:-</h2>
+    <h3><p>which is send from <b><%= chats.from %></b> to  <b><%= chats.to %></b></p></h3>
     <form method="POST" action="/chats/<%= chats._id %>?_method=PUT">
         <textarea type="text" name="msg" placeholder="Edit your message here!" required><%= chats.msg %></textarea>
         <br><br>
