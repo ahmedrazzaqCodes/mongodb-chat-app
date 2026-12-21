@@ -33,7 +33,7 @@ app.get("/",(req,res)=>{
 });
 
 
-app.get("/chats", async(req,res)=>{
+app.get("/chats",wrapAsync( async(req,res)=>{
     try{
       let chats =await Chat.find();
       
@@ -41,38 +41,30 @@ app.get("/chats", async(req,res)=>{
     }catch(err){
         console.log(err);
     }
-});
+}));
 
-app.get("/chats/new", async(req,res)=>{
+app.get("/chats/new",wrapAsync( async(req,res)=>{
     try{
       let chats =await Chat.find();
       res.render("edit.ejs",{chats});
     }catch(err){
         console.log(err);
     }
-})
+}))
 
-app.post("/chats",(req,res)=>{
-    try{
-        let { from, to, msg,} = req.body
+app.post("/chats",wrapAsync(async(req,res)=>{
+    let { from, to, msg,} = req.body
     let newChat = new Chat({
         from: from,
         to: to,
         msg: msg,
         date_at: new Date()
     });
-    newChat.save().then(res=>{
-        console.log(res);
-    }).catch(err=>{
-        console.log(err);
-    });
+     await newChat.save();
     console.log(newChat);
     res.redirect("/chats");
-    }catch(err){
-        next(err);
-    }
     
-})
+}))
 
 function wrapAsync(fn){
     return function(req, res, next){
@@ -113,12 +105,27 @@ app.delete("/chats/:id",wrapAsync( async(req,res)=>{
     console.log(deletedChat);
     res.redirect("/chats"); 
     
-}))
+}));
+
+const validationErrorHandler = (err)=>{
+    console.log("this is a validation error!");
+    console.dir(err.message);
+    return err;
+}
+
+
+app.use((err, req, res, next)=>{
+    console.log(err.name);
+    if(err.name === "ValidationError"){
+      err =  validationErrorHandler(err);
+    }
+    next(err);
+});
 
 app.use((err,req,res,next)=>{
     let {status = 403,message = "some error occured"} = err;
     res.status(status).send(message);
-})
+});
 
 
 app.listen(port,()=>{
