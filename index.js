@@ -53,7 +53,8 @@ app.get("/chats/new", async(req,res)=>{
 })
 
 app.post("/chats",(req,res)=>{
-    let { from, to, msg,} = req.body
+    try{
+        let { from, to, msg,} = req.body
     let newChat = new Chat({
         from: from,
         to: to,
@@ -67,22 +68,36 @@ app.post("/chats",(req,res)=>{
     });
     console.log(newChat);
     res.redirect("/chats");
+    }catch(err){
+        next(err);
+    }
+    
 })
 
 app.get("/chats/:id",async(req,res,next)=>{
-    let {id} = req.params;
+    try{
+        let {id} = req.params;
     let chats = await Chat.findById(id);
-    if(!chats) {
-        throw new expressError(404,"chat not found");
+    if(!chats){
+        next( new expressError(404,"chat not found"));
     }
-    res.render("editmsg.ejs", {chats})
-})
+    res.render("editmsg.ejs", {chats});
+}catch(err){
+    next(err);
+}
+ })
+    
 
 
-app.get("/chats/:id/edit", async(req,res)=>{
+
+app.get("/chats/:id/edit", async(req,res,next)=>{
+    try{        
     let {id} = req.params;
     let chats =await Chat.findById(id);
     res.render("editmsg.ejs",{chats})
+    }catch(err){
+        next(err);
+    }
 })
 
 app.put("/chats/:id", async(req,res)=>{
