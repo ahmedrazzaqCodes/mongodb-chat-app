@@ -101,18 +101,26 @@ app.get("/chats/:id/edit", async(req,res,next)=>{
 })
 
 app.put("/chats/:id", async(req,res)=>{
-    let {id} = req.params;
+    try{
+        let {id} = req.params;
     let { msg:newMsg} = req.body;
     let updatedChat =await Chat.findByIdAndUpdate( id, { msg : newMsg },{ runValidators : true , new : true });
     console.log(updatedChat);
     res.redirect("/chats");
+    }catch(err){
+        next(err);
+    }
 });
 
 app.delete("/chats/:id",async(req,res)=>{
-    let {id} = req.params;
+    try{
+       let {id} = req.params;
     let deletedChat = await Chat.findByIdAndDelete(id);
     console.log(deletedChat);
-    res.redirect("/chats");
+    res.redirect("/chats"); 
+    }catch(err){
+        next(err);
+    }
 })
 
 app.use((err,req,res,next)=>{
