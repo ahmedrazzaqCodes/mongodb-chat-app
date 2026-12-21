@@ -4,6 +4,7 @@ const app = express();
 const methodOverride = require('method-override');
 const path = require("path")
 const Chat = require("./models/chat.js");
+const expressError = require("./expressError.js");
 
 
 app.set("views",path.join(__dirname,"views"));
@@ -23,7 +24,7 @@ main()
 .catch(err => console.log(err));
 
 async function main() {
-  await mongoose.connect('mongodb://127.0.0.1:27017/whatsapp');
+  await mongoose.connect('mongodb://127.0.0.1:27017/fakewhatsapp');
 }
 
 
@@ -68,6 +69,15 @@ app.post("/chats",(req,res)=>{
     res.redirect("/chats");
 })
 
+app.get("/chats/:id",async(req,res,next)=>{
+    let {id} = req.params;
+    let chats = await Chat.findById(id);
+    if(!chats) {
+        throw new expressError(404,"chat not found");
+    }
+    res.render("editmsg.ejs", {chats})
+})
+
 
 app.get("/chats/:id/edit", async(req,res)=>{
     let {id} = req.params;
@@ -89,6 +99,12 @@ app.delete("/chats/:id",async(req,res)=>{
     console.log(deletedChat);
     res.redirect("/chats");
 })
+
+app.use((err,req,res,next)=>{
+    let {status = 403,message = "some error occured"} = err;
+    res.status(status).send(message);
+})
+
 
 app.listen(port,()=>{
     console.log("the app is listening on port 8080");
